@@ -1,0 +1,30 @@
+services:
+  - type: worker
+    name: job-apply-telegram-bot
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_CHAT_ID
+        sync: false
+      - key: LINKEDIN_EMAIL
+        sync: false
+      - key: LINKEDIN_PASSWORD
+        sync: false
+      - key: INDEED_EMAIL
+        sync: false
+      - key: INDEED_PASSWORD
+        sync: false
+      - key: NAUKRI_EMAIL
+        sync: false
+      - key: NAUKRI_PASSWORD
+        sync: false
+      - key: MAX_APPLICATIONS_PER_RUN
+        value: "25"
+      - key: HEADLESS_MODE
+        value: "true"
+      - key: APPLICATION_DELAY_MS
+        value: "3000"
