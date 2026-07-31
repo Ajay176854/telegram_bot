@@ -163,19 +163,23 @@ http.createServer((req, res) => {
 });
 
 // ── Launch ──────────────────────────────────────────────
-bot
-  .launch()
-  .then(() => {
+async function startBot() {
+  try {
+    // Clear any active webhook to allow local long-polling
+    await bot.telegram.deleteWebhook({ drop_pending_updates: true }).catch(() => {});
+    await bot.launch();
     logger.success('🤖 Job Automation Bot is running!');
     logger.info(`Bot username: @${bot.botInfo?.username || '(loading...)'}`);
 
     const configured = config.getConfiguredPlatforms();
     logger.info(`Platforms configured: Indeed=${configured.indeed}, LinkedIn=${configured.linkedin}, Naukri=${configured.naukri}`);
-  })
-  .catch((err) => {
+  } catch (err) {
     logger.error('Failed to launch bot:', err.message);
     process.exit(1);
-  });
+  }
+}
+
+startBot();
 
 // ── Graceful shutdown ───────────────────────────────────
 process.once('SIGINT', () => bot.stop('SIGINT'));
