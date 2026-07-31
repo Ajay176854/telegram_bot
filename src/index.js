@@ -152,6 +152,16 @@ bot.catch((err, ctx) => {
   logger.error(`Bot error for ${ctx.updateType}:`, err.message);
 });
 
+// ── HTTP Health Check Server (for Render Web Service) ───
+const http = require('http');
+const PORT = process.env.PORT || 3000;
+http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.end('🤖 Job Automation Bot is online and healthy!');
+}).listen(PORT, () => {
+  logger.info(`HTTP health check server listening on port ${PORT}`);
+});
+
 // ── Launch ──────────────────────────────────────────────
 bot
   .launch()
