@@ -99,27 +99,41 @@ async function launchBrowser() {
 
   logger.info(`Launching browser (headless: ${config.HEADLESS_MODE})`);
 
-  const launchOptions = {
-    headless: config.HEADLESS_MODE ? 'new' : false,
-    args: [
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
-      '--disable-blink-features=AutomationControlled',
-      `--window-size=${viewportWidth},${viewportHeight}`,
-      '--disable-web-security',
-      '--disable-features=VizDisplayCompositor',
-    ],
-    defaultViewport: {
-      width: viewportWidth,
-      height: viewportHeight,
-    },
-  };
+  let browser;
 
-  if (process.env.PUPPETEER_EXECUTABLE_PATH) {
-    launchOptions.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    const chromium = require('@sparticuz/chromium');
+    const puppeteerCore = require('puppeteer-core');
+
+    browser = await puppeteerCore.launch({
+      args: chromium.args,
+      defaultViewport: chromium.defaultViewport,
+      executablePath: await chromium.executablePath(),
+      headless: chromium.headless,
+    });
+  } else {
+    const launchOptions = {
+      headless: config.HEADLESS_MODE ? 'new' : false,
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-blink-features=AutomationControlled',
+        `--window-size=${viewportWidth},${viewportHeight}`,
+        '--disable-web-security',
+        '--disable-features=VizDisplayCompositor',
+      ],
+      defaultViewport: {
+        width: viewportWidth,
+        height: viewportHeight,
+      },
+    };
+
+    if (process.env.PUPPETEER_EXECUTABLE_PATH) {
+      launchOptions.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
+    }
+
+    browser = await puppeteer.launch(launchOptions);
   }
-
-  const browser = await puppeteer.launch(launchOptions);
 
   const page = await browser.newPage();
   await page.setUserAgent(userAgent);
